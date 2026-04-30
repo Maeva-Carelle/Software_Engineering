@@ -1,14 +1,21 @@
 # Tools used in the project
 The following lists the tools and frameworks, that are used in the project. 
 - [Docker](https://docs.docker.com/get-started/overview/)    
-   Docker is an open platform for developing, shipping, and running applications. Docker enables you to separate your applications from your infrastructure so you can deliver software quickly. With Docker, you can manage your infrastructure in the same ways you manage your applications. By taking advantage of Docker's methodologies for shipping, testing, and deploying code, you can significantly reduce the delay between writing code and running it in production.
-- [Kubernetes](https://kubernetes.io/docs/concepts/overview/)
-- [FastAPI](https://fastapi.tiangolo.com/tutorial/)
-- [SQLAlchemy](https://docs.sqlalchemy.org/en/20/orm/quickstart.html)
-- [FastAPI with SQLAlchemy](https://fastapi.tiangolo.com/tutorial/sql-databases/)
-- [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html)
-- [Swagger UI](https://swagger.io/tools/swagger-ui/)
-- [Ruff](https://github.com/astral-sh/ruff)
+  Docker is an open platform for developing, shipping, and running applications. Docker enables you to separate your applications from your infrastructure so you can deliver software quickly. With Docker, you can manage your infrastructure in the same ways you manage your applications. By taking advantage of Docker's methodologies for shipping, testing, and deploying code, you can significantly reduce the delay between writing code and running it in production.
+- [Kubernetes](https://kubernetes.io/docs/concepts/overview/)    
+  Kubernetes is an open-source platform for automating the deployment, scaling, and management of containerized applications. It helps ensure that applications continue to run as intended, even when individual containers fail or need to be replaced. Kubernetes can automatically restart containers, distribute workloads, and scale applications depending on demand. This makes it useful for running modern applications reliably in production environments.
+- [FastAPI](https://fastapi.tiangolo.com/tutorial/)    
+  FastAPI is a modern web framework for building APIs with Python. It is designed to be fast, easy to use, and based on standard Python type hints. FastAPI helps developers create reliable API endpoints with automatic data validation and clear error messages. It also generates interactive API documentation automatically, which makes testing and understanding the API much easier during development.
+- [SQLAlchemy](https://docs.sqlalchemy.org/en/20/orm/quickstart.html)    
+  SQLAlchemy is a SQL toolkit and Object-Relational Mapper for Python. It allows developers to work with databases using Python objects instead of writing every SQL query manually. SQLAlchemy helps structure database access in a clean and maintainable way while still offering flexibility and control. It supports many different database systems and is often used in larger Python applications.
+- [FastAPI with SQLAlchemy](https://fastapi.tiangolo.com/tutorial/sql-databases/)    
+  FastAPI with SQLAlchemy is a common combination for building database-driven web applications in Python. FastAPI handles the API layer, including incoming requests, responses, and validation. SQLAlchemy manages the communication with the database and provides a structured way to define and work with data models. Together, they allow developers to build APIs that can create, read, update, and delete data in a reliable and organized way. 
+- [Alembic](https://alembic.sqlalchemy.org/en/latest/tutorial.html)    
+  Alembic is a database migration tool designed to work with SQLAlchemy. It helps manage changes to the database structure, such as adding new tables, changing columns, or updating relationships. Alembic allows these changes to be tracked and applied step by step, similar to version control for database schemas. This is especially useful in team projects, where every developer needs to keep the database structure consistent.
+- [Swagger UI](https://swagger.io/tools/swagger-ui/)    
+  Swagger UI is a tool for displaying and testing APIs through an interactive web interface. It shows the available API endpoints, the required input data, and the possible responses in a clear and structured way. Developers can use Swagger UI to test API requests directly in the browser without needing an additional tool. In FastAPI, Swagger UI is generated automatically, which makes API development and testing more convenient.
+- [Ruff](https://github.com/astral-sh/ruff)    
+  An extremely fast Python linter and code formatter, written in Rust.
 
 # GitLab CI/CD
 
