@@ -37,12 +37,15 @@ The following is a collection of short hints on how to do the most essential thi
 
 # Ruff
 
-- What is the purpose of ruff?
+- What is the purpose of ruff? 
+static Analysis for Python code, detect bugs,and style issues    
 
-- What types of problems does it detect
+- What types of problems does it detect. 
+Syntax errors,unsused imports,unused variables,missing variables,overcomplicated code etc.
 
 - Why should you use a tool like ruff in a serious project?
-
+because of the speed of the tool.
+its also easy to use and a good practice to follow.
 ## Run ruff on your local Computer
 
   It is very annoying (and takes a lot of time) to wait for the pipeline to check the syntax 
