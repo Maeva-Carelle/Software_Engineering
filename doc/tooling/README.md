@@ -16,32 +16,43 @@ The following lists the tools and frameworks, that are used in the project.
   Swagger UI is a tool for displaying and testing APIs through an interactive web interface. It shows the available API endpoints, the required input data, and the possible responses in a clear and structured way. Developers can use Swagger UI to test API requests directly in the browser without needing an additional tool. In FastAPI, Swagger UI is generated automatically, which makes API development and testing more convenient.
 - [Ruff](https://github.com/astral-sh/ruff)    
   An extremely fast Python linter and code formatter, written in Rust.
+
+
 # GitLab CI/CD
 
 The following is a collection of short hints on how to do the most essential things in a GitLab CI/CD pipeline:
 
 - How to delay a job until another job is done: 
- with  needs
+You can use stages or the keyword "needs" for waiting dependencies 
+
 - How to change the image used in a task: 
-    with image 
+with keyword "image" in the job definition
+
 - How do you start a task manually:
- with manual
+keyword when: manual
+
 - The Script part of the config file - what is it good for?
-contains the command that the job executes
+contains the commands that the GitLab Runner executes inside the container
+
 - If I want a task to run for every branch I put it into the stage ??
- in the commit  stage
+the commit stage. early developer tests
+
 - If I want a task to run for every merge request I put it into the stage ??
- in the acceptance  stage
+acceptance stage (before merging)
+
 - If I want a task to run for every commit to the main branch I put it into the stage ??
- in the release stage 
+release stage. final production deployment
+
 # Ruff
 
 - What is the purpose of ruff?
-um den code zu überprüfen
+fast tool that checks Python code for errors and formatting. Helps to keep code clean and fixes many mistakes 
+
 - What types of problems does it detect
-bad Formatierung,quality prblems,unused Variablen
+unused imports, syntax errors, messy code
+
 - Why should you use a tool like ruff in a serious project?
- it is finds problem bevor the code is pushed and keep the code clean
+it saves money and time by catching problems early
 
 ## Run ruff on your local Computer
 
