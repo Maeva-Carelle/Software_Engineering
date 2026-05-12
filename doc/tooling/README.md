@@ -16,36 +16,33 @@ The following lists the tools and frameworks, that are used in the project.
   Swagger UI is a tool for displaying and testing APIs through an interactive web interface. It shows the available API endpoints, the required input data, and the possible responses in a clear and structured way. Developers can use Swagger UI to test API requests directly in the browser without needing an additional tool. In FastAPI, Swagger UI is generated automatically, which makes API development and testing more convenient.
 - [Ruff](https://github.com/astral-sh/ruff)    
   An extremely fast Python linter and code formatter, written in Rust.
-
 # GitLab CI/CD
 
 The following is a collection of short hints on how to do the most essential things in a GitLab CI/CD pipeline:
 
 - How to delay a job until another job is done: 
-
+ with  needs
 - How to change the image used in a task: 
-    
+    with image 
 - How do you start a task manually:
-
+ with manual
 - The Script part of the config file - what is it good for?
-
+contains the command that the job executes
 - If I want a task to run for every branch I put it into the stage ??
-
+ in the commit  stage
 - If I want a task to run for every merge request I put it into the stage ??
-
+ in the acceptance  stage
 - If I want a task to run for every commit to the main branch I put it into the stage ??
-
+ in the release stage 
 # Ruff
 
-- What is the purpose of ruff? 
-static Analysis for Python code, detect bugs,and style issues    
-
-- What types of problems does it detect. 
-Syntax errors,unsused imports,unused variables,missing variables,overcomplicated code etc.
-
+- What is the purpose of ruff?
+um den code zu überprüfen
+- What types of problems does it detect
+bad Formatierung,quality prblems,unused Variablen
 - Why should you use a tool like ruff in a serious project?
-because of the speed of the tool.
-its also easy to use and a good practice to follow.
+ it is finds problem bevor the code is pushed and keep the code clean
+
 ## Run ruff on your local Computer
 
   It is very annoying (and takes a lot of time) to wait for the pipeline to check the syntax 
