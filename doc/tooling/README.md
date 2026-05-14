@@ -15,44 +15,107 @@ The following lists the tools and frameworks, that are used in the project.
 - [Swagger UI](https://swagger.io/tools/swagger-ui/)    
   Swagger UI is a tool for displaying and testing APIs through an interactive web interface. It shows the available API endpoints, the required input data, and the possible responses in a clear and structured way. Developers can use Swagger UI to test API requests directly in the browser without needing an additional tool. In FastAPI, Swagger UI is generated automatically, which makes API development and testing more convenient.
 - [Ruff](https://github.com/astral-sh/ruff)    
-  An extremely fast Python linter and code formatter, written in Rust.
-
+  An extremely fast Python linter and code formatter.
 
 # GitLab CI/CD
 
 The following is a collection of short hints on how to do the most essential things in a GitLab CI/CD pipeline:
 
 - How to delay a job until another job is done: 
-You can use stages or the keyword "needs" for waiting dependencies 
+  - A job can be delayed until another job is done using stages or the "needs" keyword. Example:
+
+```yaml
+    deploy-prod:
+      stage: deploy
+      script:
+        - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+      environment: production
+    
+    python-test-job:
+      stage: deploy
+      needs: [deploy-prod]
+      image: python:latest
+      script:
+        - python -c "print('hello world')"
+```
 
 - How to change the image used in a task: 
-with keyword "image" in the job definition
+  - The image used in a task can be changed using the "image" keyword. Example:
+
+```yaml
+    python-test-job:
+      stage: deploy
+      needs: [deploy-prod]
+      image: python:latest
+      script:
+        - python -c "print('hello world')"
+```
 
 - How do you start a task manually:
-keyword when: manual
+  - A task can be started manually using the "manual" keyword. This creates a job with a play button in the GitLab pipeline. Example:
+
+```yaml
+    test-job1:
+      stage: test
+      script:
+        - echo "This job tests something"
+      when: manual
+```
 
 - The Script part of the config file - what is it good for?
-contains the commands that the GitLab Runner executes inside the container
+  - The Script part of the config file contains the commands that the GitLab Runner executes
+  
 
-- If I want a task to run for every branch I put it into the stage ??
-the commit stage. early developer tests
+We discussed the three following questions with the tutor in the Open Lab. 
+Normally the rules inside a job define when the task is run.
 
-- If I want a task to run for every merge request I put it into the stage ??
-acceptance stage (before merging)
+For Example, to run a task for every branch, the following rule can be used:
 
-- If I want a task to run for every commit to the main branch I put it into the stage ??
-release stage. final production deployment
+```yaml
+rules:
+  - if: $CI_COMMIT_BRANCH # branch pipelines
+```
+
+To run a task for every merge request, the following rule can be used:
+
+```yaml
+ rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" # merge request pipelines
+```
+
+And to run a task for every commit to the main branch, the following rule can be used:
+
+```yaml
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH  # main pipeline
+```
+
+After discussing it with the tutor, he confirmed that rules define when a task is run. 
+But, he said that for this exercise, we should choose the stage where the rules fit best. 
+Therefore, the following answers are based on the tutor's feedback.
+
+- If I want a task to run for every branch I put it into the stage?? 
+  - Commit Stage
+
+- If I want a task to run for every merge request I put it into the stage ?? 
+  - Acceptance Stage
+
+- If I want a task to run for every commit to the main branch I put it into the stage ?? 
+  - Release Stage
 
 # Ruff
 
 - What is the purpose of ruff?
-fast tool that checks Python code for errors and formatting. Helps to keep code clean and fixes many mistakes 
+  - Ruff is a Python linter and code formatter. 
+  - It is a fast tool that checks Python code for errors and formatting.
+  - It highlights semantic and stylistic problems
 
 - What types of problems does it detect
-unused imports, syntax errors, messy code
+  - Syntax errors,unused imports,unused variables,missing variables,overcomplicated code etc.
 
 - Why should you use a tool like ruff in a serious project?
-it saves money and time by catching problems early
+  - It improves code quality by catching mistakes and problems early, which saves time and money.
+  - It simplifies code maintenance and helps teams follow the same coding rules.
 
 ## Run ruff on your local Computer
 
