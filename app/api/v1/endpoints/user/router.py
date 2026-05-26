@@ -11,7 +11,7 @@ from app.api.v1.endpoints.user.schemas import UserSchema, UserCreateSchema
 from app.database.connection import SessionLocal
 
 router = APIRouter()
-USER_NOT_FOUND = "User not found"
+USER_NOT_FOUND = 'User not found'
 
 def get_db():
     db = SessionLocal()
