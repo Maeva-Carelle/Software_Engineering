@@ -35,12 +35,16 @@ def get_all_orders(
     orders = order_crud.get_all_orders(db)
     return orders
 
+ORDER_NOT_FOUND = 'Order not found'
+USER_NOT_FOUND = 'User not found'
+BEVERAGE_NOT_FOUND = 'Beverage not found'
+CONFLICT_MESSAGE = 'Conflict'
 
 @router.post('', response_model=OrderSchema, status_code=status.HTTP_201_CREATED, tags=['order'])
 def create_order(order: OrderCreateSchema, db: Annotated[Session, Depends(get_db)],
                  copy_order_id: Optional[uuid.UUID] = None):
     if user_crud.get_user_by_id(order.user_id, db) is None:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=USER_NOT_FOUND)
 
     # Create Order
     new_order = order_crud.create_order(order, db)
@@ -53,7 +57,7 @@ def create_order(order: OrderCreateSchema, db: Annotated[Session, Depends(get_db
     copy_order = order_crud.get_order_by_id(copy_order_id, db)
     if not copy_order:
         order_crud.delete_order_by_id(new_order.id, db)
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=ORDER_NOT_FOUND)
 
     # Copy Pizzas
     for pizza in copy_order.pizzas:
@@ -61,7 +65,7 @@ def create_order(order: OrderCreateSchema, db: Annotated[Session, Depends(get_db
         if not stock_ingredients_crud.ingredients_are_available(pizza_type):
             # Not enough Stock
             order_crud.delete_order_by_id(new_order.id, db)
-            raise HTTPException(status_code=409, detail='Conflict')
+            raise HTTPException(status_code=409, detail=CONFLICT_MESSAGE)
 
         order_crud.add_pizza_to_order(new_order, pizza_type, db)
         stock_ingredients_crud.reduce_stock_of_ingredients(pizza_type, db)
@@ -74,7 +78,7 @@ def create_order(order: OrderCreateSchema, db: Annotated[Session, Depends(get_db
                                                             -beverage_quantity.quantity, db):
             # Not enough Stock
             order_crud.delete_order_by_id(new_order.id, db)
-            raise HTTPException(status_code=409, detail='Conflict')
+            raise HTTPException(status_code=409, detail=CONFLICT_MESSAGE)
 
         order_crud.create_beverage_quantity(new_order, schema, db)
 
@@ -224,7 +228,7 @@ def create_order_beverage(
 
     beverage = beverage_crud.get_beverage_by_id(beverage_quantity.beverage_id, db)
     if not beverage:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=BEVERAGE_NOT_FOUND)
 
     beverage_quantity_found = order_crud.get_beverage_quantity_by_id(order_id, beverage_quantity.beverage_id, db)
     if beverage_quantity_found:
@@ -258,12 +262,12 @@ def update_beverage_of_order(
     beverage_id = beverage_quantity.beverage_id
     order_beverage_quantity = order_crud.get_beverage_quantity_by_id(order_id, beverage_id, db)
     if not order_beverage_quantity:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=BEVERAGE_NOT_FOUND)
     new_quantity = beverage_quantity.quantity
     old_quantity = order_beverage_quantity.quantity
     # Change Stock if enough is available: change Amount is Previous - New
     if not stock_beverage_crud.change_stock_of_beverage(beverage_id, old_quantity - new_quantity, db):
-        raise HTTPException(status_code=409, detail='Conflict')
+        raise HTTPException(status_code=409, detail=CONFLICT_MESSAGE)
     # Update
     new_order_beverage_quantity = order_crud.update_beverage_quantity_of_order(
         order_id, beverage_quantity.beverage_id, beverage_quantity.quantity, db)
@@ -271,7 +275,7 @@ def update_beverage_of_order(
     if new_order_beverage_quantity:
         return new_order_beverage_quantity
     else:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=BEVERAGE_NOT_FOUND)
 
 
 @router.delete(
@@ -288,7 +292,7 @@ def delete_beverage_from_order(
 
     order_beverage = order_crud.get_beverage_quantity_by_id(order_id, beverage_id, db)
     if not order_beverage:
-        raise HTTPException(status_code=404, detail='Item not found')
+        raise HTTPException(status_code=404, detail=BEVERAGE_NOT_FOUND)
     # Increase Stock by the quantity of the deleted order
     order_quantity = order_beverage.quantity
     stock_beverage_crud.change_stock_of_beverage(beverage_id, order_quantity, db)
