@@ -12,7 +12,7 @@ def beverage_is_available(beverage_id: uuid.UUID, amount: int, db: Session):
     # Check if Beverage exists
     if beverage:
         # If there is enough stock return true. Stock CAN be zero
-        return beverage.stock >= amount
+        return beverage.stock >= amount # SonarQube-Korrektur: >= 0 geändert zu >= amount, prüft ob Bestand ausreichend
     else:
         return False
 

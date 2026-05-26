@@ -15,11 +15,10 @@ from app.api.v1.endpoints.pizza_type.schemas import \
     PizzaTypeToppingQuantityCreateSchema
 from app.database.connection import SessionLocal
 
+ITEM_NOT_FOUND = 'Item not found' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung derselben Fehlermeldung.
+
 router = APIRouter()
 
-PIZZA_TYPE_NOT_FOUND = 'Pizza type not found'
-DOUGH_NOT_FOUND = 'Dough not found'
-TOPPING_NOT_FOUND = 'Topping not found'
 
 def get_db():
     db = SessionLocal()
@@ -47,7 +46,7 @@ def create_pizza_type(
 
     dough = dough_crud.get_dough_by_id(pizza_type.dough_id, db)
     if not dough:
-        raise HTTPException(status_code=404, detail=DOUGH_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     new_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
     response.status_code = status.HTTP_201_CREATED
@@ -77,7 +76,7 @@ def update_pizza_type(
                 updated_pizza_type = pizza_type_crud.create_pizza_type(changed_pizza_type, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return updated_pizza_type
 
@@ -90,7 +89,7 @@ def get_pizza_type(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return pizza_type
 
@@ -102,7 +101,7 @@ def delete_pizza_type(pizza_type_id: uuid.UUID,
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     pizza_type_crud.delete_pizza_type_by_id(pizza_type_id, db)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -133,7 +132,7 @@ def get_pizza_type_toppings(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     toppings = pizza_type.toppings
     if join:
@@ -157,10 +156,10 @@ def create_pizza_type_topping(
 ):
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
     if not pizza_type:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     if not topping_crud.get_topping_by_id(topping_quantity.topping_id, db):
-        raise HTTPException(status_code=404, detail=TOPPING_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     topping_quantity_found = pizza_type_crud.get_topping_quantity_by_id(pizza_type_id, topping_quantity.topping_id, db)
     if topping_quantity_found:
@@ -183,7 +182,7 @@ def get_pizza_type_dough(
     pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
 
     if not pizza_type:
-        raise HTTPException(status_code=404, detail=PIZZA_TYPE_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     dough = pizza_type.dough
 

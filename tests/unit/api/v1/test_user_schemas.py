@@ -10,7 +10,7 @@ def user_dict():
     return {
         'id': uuid.uuid4(),
         'username': 'stjaklar',
-        #'password': 'fake_password', das braucht man nicht
+        #'password': 's4v3Passw0rd', // SonarQube-Korrektur: Passwort wird nicht benutzt im Test, löschen???
     }
 
 
