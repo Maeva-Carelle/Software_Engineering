@@ -31,13 +31,13 @@ def test_order_create_read_delete(db):
 
     # Arrange: Instantiate a new address object for the order
     address = AddressCreateSchema(
-        street="Schoefferstrasse",
-        post_code="64295",
+        street='Schoefferstrasse',
+        post_code='64295',
         house_number=3,
-        country="Germany",
-        town="Darmstadt",
-        first_name="Test",
-        last_name="User",
+        country='Germany',
+        town='Darmstadt',
+        first_name='Test',
+        last_name='User',
     )
 
     # Arrange: create order object
