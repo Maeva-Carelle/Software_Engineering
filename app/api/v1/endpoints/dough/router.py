@@ -36,7 +36,7 @@ def create_dough(dough: DoughCreateSchema,
     new_dough = dough_crud.create_dough(dough, db)
     return new_dough
 
-DOUGH_NOT_FOUND = "Dough not found"
+DOUGH_NOT_FOUND = 'Dough not found'
 
 @router.put('/{dough_id}', response_model=DoughSchema, tags=['dough'])
 def update_dough(

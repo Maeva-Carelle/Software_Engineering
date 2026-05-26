@@ -35,10 +35,10 @@ def get_all_orders(
     orders = order_crud.get_all_orders(db)
     return orders
 
-ORDER_NOT_FOUND = "Order not found"
-USER_NOT_FOUND = "User not found"
-BEVERAGE_NOT_FOUND = "Beverage not found"
-CONFLICT_MESSAGE = "Conflict"
+ORDER_NOT_FOUND = 'Order not found'
+USER_NOT_FOUND = 'User not found'
+BEVERAGE_NOT_FOUND = 'Beverage not found'
+CONFLICT_MESSAGE = 'Conflict'
 
 @router.post('', response_model=OrderSchema, status_code=status.HTTP_201_CREATED, tags=['order'])
 def create_order(order: OrderCreateSchema, db: Annotated[Session, Depends(get_db)],

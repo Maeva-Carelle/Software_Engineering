@@ -18,7 +18,7 @@ def get_db():
 
 
 router = APIRouter()
-
+BEVERAGE_NOT_FOUND = 'Beverage not found'
 
 @router.get('', response_model=List[BeverageListItemSchema], tags=['beverage'])
 def get_all_beverages(db: Annotated[Session, Depends(get_db)]):
@@ -38,7 +38,7 @@ def create_beverage(beverage: BeverageCreateSchema,
     new_beverage = beverage_crud.create_beverage(beverage, db)
     return new_beverage
 
-BEVERAGE_NOT_FOUND = "Beverage not found"
+
 
 
 @router.put('/{beverage_id}', response_model=BeverageSchema, tags=['beverage'])

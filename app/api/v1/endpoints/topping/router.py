@@ -10,7 +10,7 @@ from app.database.connection import SessionLocal
 
 router = APIRouter()
 
-TOPPING_NOT_FOUND = "Topping not found"
+TOPPING_NOT_FOUND = 'Topping not found'
 
 def get_db():
     db = SessionLocal()

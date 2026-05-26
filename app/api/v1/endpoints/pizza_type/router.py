@@ -17,9 +17,9 @@ from app.database.connection import SessionLocal
 
 router = APIRouter()
 
-PIZZA_TYPE_NOT_FOUND = "Pizza type not found"
-DOUGH_NOT_FOUND = "Dough not found"
-TOPPING_NOT_FOUND = "Topping not found"
+PIZZA_TYPE_NOT_FOUND = 'Pizza type not found'
+DOUGH_NOT_FOUND = 'Dough not found'
+TOPPING_NOT_FOUND = 'Topping not found'
 
 def get_db():
     db = SessionLocal()
