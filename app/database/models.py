@@ -8,8 +8,8 @@ from sqlalchemy import CheckConstraint, ForeignKey, Integer, Numeric, DateTime, 
 from sqlalchemy.orm import relationship, mapped_column, Mapped, DeclarativeBase
 from sqlalchemy.sql import func
 
-ALL_DELETE_ORPHAN = 'all, delete-orphan' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung derselben Fehlermeldung.
-STOCK_GREATER_EQUAL_ZERO = 'stock >= 0' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung derselben Fehlermeldung.
+ALL_DELETE_ORPHAN = 'all, delete-orphan' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung gleichens Fehler
+STOCK_GREATER_EQUAL_ZERO = 'stock >= 0' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung gleichens Fehler
 
 
 class Base(DeclarativeBase):
