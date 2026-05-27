@@ -9,6 +9,7 @@ from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
 from app.database.connection import SessionLocal
 
 
+PIZZA_PRICE = 10.5
 @pytest.fixture(scope='module')
 def db():
     db = SessionLocal()
@@ -21,9 +22,9 @@ def db():
 def test_pizza_type_create_read_delete(db):
 # dough create
     dough = DoughCreateSchema(
-        name="TestDough",
+        name='TestDough',
         price=2.5,
-        description="Dough de test",
+        description='Dough de test',
         stock=10
     )
 
@@ -38,9 +39,9 @@ def test_pizza_type_create_read_delete(db):
 #pizza type
 
     pizza_type = PizzaTypeCreateSchema(
-        name="TestPizza",
-        price=10.5,
-        description="Pizza de test",
+        name='TestPizza',
+        price=PIZZA_PRICE,
+        description='Pizza de test',
         dough_id=created_dough.id
     )
 
@@ -62,8 +63,8 @@ def test_pizza_type_create_read_delete(db):
     )
 
     assert read_pizza.id == created_pizza_id
-    assert read_pizza.name == "TestPizza"
-    assert read_pizza.price == 10.5
+    assert read_pizza.name == 'TestPizza'
+    assert read_pizza.price == PIZZA_PRICE
 #pizza delete
 
     pizza_type_crud.delete_pizza_type_by_id(
