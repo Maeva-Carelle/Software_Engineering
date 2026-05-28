@@ -10,8 +10,7 @@ def test_order_calculate_price_pizza_and_beverage():
     # act
     result = calculate_price(price_beverage, price_pizza)
 
-   #assert
-
+    #assert
     assert result == expected_price
 
 

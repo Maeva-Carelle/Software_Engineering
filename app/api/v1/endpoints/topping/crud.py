@@ -26,9 +26,9 @@ def get_topping_by_name(topping_name: str, db: Session):
 def get_all_toppings(db: Session):
     entities = db.query(Topping).all()
     if entities:
-        return_entities = []
+        return_entities = [] # SonarQube-Korrektur: snake_case statt camelCase
         for entity in entities:
-            list_item_entity = ToppingListItemSchema(
+            list_item_entity = ToppingListItemSchema( # # SonarQube-Korrektur: snake_case statt camelCase
                 **{'id': entity.id, 'name': entity.name, 'price': entity.price, 'description': entity.description})
             return_entities.append(list_item_entity)
         return return_entities
