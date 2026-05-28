@@ -160,11 +160,24 @@ If you like it convenient: Add a button for ruff to your toolbar!
 # SonarQube
 
 - What is the purpose of SonarQube?
+  - SonarQube is a platform for code quality and security analysis. 
+  - It reviews code to find bugs, security vulnerabilities, security hotspots, code smells, and architecture issues before the code is merged or released.
+
 
 - What is the purpose of the quality rules of SonarQube?
+  - Quality rules define what SonarQube checks in the code. When a rule is broken, SonarQube generates an issue.
+  - In Multi-Quality Rule (MQR) mode, rules are categorized by software qualities: security, reliability, and maintainability.
+  - In Standard Experience mode, there are four types of rules:
+      - Code smell (maintainability domain)
+      - Bug (reliability domain)
+      - Vulnerability (security domain)
+      - Security hotspot (security domain)
+
 
 - What is the purpose of the quality gates of SonarQube?
-
+  - The Quality gate checks, if the source code meets the minimum quality requirements which are defined for the project. 
+  - The Quality Gate consists of several conditions that are evaluated after a code analysis and review. 
+  - If the conditions are met or exceeded, it sets the status to Passed, otherwise to failed.
 
 ## Run SonarLint on your local Computer
 
