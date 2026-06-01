@@ -222,6 +222,8 @@ migrate_database_in_production:
 
 sonarqube-check:
   stage: commit 
+  needs:
+    - integration_testing
   image: 
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
