@@ -264,6 +264,4 @@ integration_testing:
   script: 
     - PYTHONPATH=. pytest -x --junitxml=report_integration_tests.xml tests/integration/
   allow_failure: false
-  artifacts:
-  reports:
-    junit: report_integration_tests.xml
+  
