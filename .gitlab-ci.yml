@@ -241,7 +241,6 @@ sonarqube-check:
     - if: $CI_PIPELINE_SOURCE == "schedule"            
       when: never
 
-
 integration_testing:
   stage: commit
   image:
