@@ -1,13 +1,10 @@
 import pytest
 
-import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 import app.api.v1.endpoints.dough.crud as dough_crud
-
-from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
+import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
 from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
-
+from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
-
 
 PIZZA_PRICE = 10.5
 
@@ -91,9 +88,9 @@ def test_get_all_pizza_types_returns_list(db):
 
 def test_get_pizza_type_by_name(db):
     dough = DoughCreateSchema(
-        name="NameTestDough",
+        name='NameTestDough',
         price=2.0,
-        description="test",
+        description='test',
         stock=5
     )
 
@@ -103,9 +100,9 @@ def test_get_pizza_type_by_name(db):
     )
 
     pizza = PizzaTypeCreateSchema(
-        name="NameTestPizza",
+        name='NameTestPizza',
         price=11.0,
-        description="test",
+        description='test',
         dough_id=created_dough.id
     )
 
@@ -115,7 +112,7 @@ def test_get_pizza_type_by_name(db):
     )
 
     found = pizza_type_crud.get_pizza_type_by_name(
-        "NameTestPizza",
+        'NameTestPizza',
         db
     )
 
@@ -135,9 +132,9 @@ def test_get_pizza_type_by_name(db):
 
 def test_get_dough_by_name(db):
     dough = DoughCreateSchema(
-        name="UniqueDough",
+        name='UniqueDough',
         price=3.0,
-        description="test",
+        description='test',
         stock=5
     )
 
@@ -147,7 +144,7 @@ def test_get_dough_by_name(db):
     )
 
     found = dough_crud.get_dough_by_name(
-        "UniqueDough",
+        'UniqueDough',
         db
     )
 
@@ -168,9 +165,9 @@ def test_get_all_doughs(db):
 
 def test_update_dough(db):
     dough = DoughCreateSchema(
-        name="OldDough",
+        name='OldDough',
         price=2.0,
-        description="old",
+        description='old',
         stock=5
     )
 
@@ -180,9 +177,9 @@ def test_update_dough(db):
     )
 
     changed = DoughCreateSchema(
-        name="NewDough",
+        name='NewDough',
         price=4.0,
-        description="new",
+        description='new',
         stock=20
     )
 
@@ -192,7 +189,7 @@ def test_update_dough(db):
         db
     )
 
-    assert updated.name == "NewDough"
+    assert updated.name == 'NewDough'
     assert updated.price == 4.0
     assert updated.stock == 20
 
@@ -204,9 +201,9 @@ def test_update_dough(db):
 
 def test_update_pizza_type(db):
     dough = DoughCreateSchema(
-        name="UpdateDough",
+        name='UpdateDough',
         price=2.0,
-        description="test",
+        description='test',
         stock=5
     )
 
@@ -216,9 +213,9 @@ def test_update_pizza_type(db):
     )
 
     pizza = PizzaTypeCreateSchema(
-        name="OldPizza",
+        name='OldPizza',
         price=10.0,
-        description="old",
+        description='old',
         dough_id=created_dough.id
     )
 
@@ -228,9 +225,9 @@ def test_update_pizza_type(db):
     )
 
     changed = PizzaTypeCreateSchema(
-        name="NewPizza",
+        name='NewPizza',
         price=15.0,
-        description="new",
+        description='new',
         dough_id=created_dough.id
     )
 
@@ -240,7 +237,7 @@ def test_update_pizza_type(db):
         db
     )
 
-    assert updated.name == "NewPizza"
+    assert updated.name == 'NewPizza'
     assert updated.price == 15.0
 
     pizza_type_crud.delete_pizza_type_by_id(
