@@ -7,7 +7,9 @@ from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
 from app.database.connection import SessionLocal
 
 PIZZA_PRICE = 10.5
-
+UPDATED_DOUGH_PRICE = 4.0
+UPDATED_DOUGH_STOCK = 20
+UPDATED_PIZZA_PRICE = 15.0
 
 @pytest.fixture(scope='module')
 def db():
@@ -190,8 +192,8 @@ def test_update_dough(db):
     )
 
     assert updated.name == 'NewDough'
-    assert updated.price == 4.0
-    assert updated.stock == 20
+    assert updated.price == UPDATED_DOUGH_PRICE
+    assert updated.stock == UPDATED_DOUGH_STOCK
 
     dough_crud.delete_dough_by_id(
         created.id,
@@ -238,7 +240,7 @@ def test_update_pizza_type(db):
     )
 
     assert updated.name == 'NewPizza'
-    assert updated.price == 15.0
+    assert updated.price == UPDATED_PIZZA_PRICE
 
     pizza_type_crud.delete_pizza_type_by_id(
         created_pizza.id,
