@@ -87,15 +87,17 @@ def test_update_dough_name(db):
         dough_crud.delete_dough_by_id(created_dough.id, db)
 
 def test_create_dough_has_correct_stock(db):
-            dough = DoughCreateSchema(
-                name='stock_test_dough',
-                price=Decimal('2.50'),
-                description='stock test',
-                stock=20,
-            )
+    expected_stock = 20
 
-            created_dough = dough_crud.create_dough(dough, db)
+    dough = DoughCreateSchema(
+        name='stock_test_dough',
+        price=Decimal('2.50'),
+        description='stock test',
+        stock=expected_stock,
+    )
 
-            assert created_dough.stock == 20
+    created_dough = dough_crud.create_dough(dough, db)
 
-            dough_crud.delete_dough_by_id(created_dough.id, db)
+    assert created_dough.stock == expected_stock
+
+    dough_crud.delete_dough_by_id(created_dough.id, db)
