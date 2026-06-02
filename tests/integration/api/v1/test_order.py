@@ -74,3 +74,38 @@ def test_order_create_read_delete(db):
 
     # Cleanup: delete test user
     user_crud.delete_user_by_id(created_user_id, db)
+
+def test_get_price_of_empty_order(db):
+        # Arrange: create user
+        test_user = UserCreateSchema(username='test_order_user')
+        db_user = user_crud.create_user(test_user, db)
+
+        # Arrange: create address
+        address = AddressCreateSchema(
+            street='Schoefferstrasse',
+            post_code='64295',
+            house_number=3,
+            country='Germany',
+            town='Darmstadt',
+            first_name='Test',
+            last_name='User',
+        )
+
+        # Arrange: create empty order
+        order = OrderCreateSchema(
+            address=address,
+            user_id=db_user.id,
+        )
+        db_order = order_crud.create_order(order, db)
+
+
+        # Act: calculate price of order
+        price = order_crud.get_price_of_order(db_order.id, db)
+
+        # Assert: empty order has price 0
+        assert price == 0
+
+
+        # Cleanup
+        order_crud.delete_order_by_id(db_order.id, db)
+        user_crud.delete_user_by_id(db_user.id, db)
