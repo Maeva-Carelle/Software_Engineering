@@ -55,3 +55,49 @@ def test_dough_create_read_delete(db):
 
     deleted_dough = dough_crud.get_dough_by_id(created_dough_id, db)
     assert deleted_dough is None
+
+
+
+
+def test_update_dough_name(db):
+        dough = DoughCreateSchema(
+            name='old_dough',
+            price=Decimal('1.11'),
+            description='old description',
+            stock=10,
+        )
+
+        created_dough = dough_crud.create_dough(dough, db)
+
+        changed_dough = DoughCreateSchema(
+            name='new_dough',
+            price=Decimal('1.11'),
+            description='old description',
+            stock=10,
+        )
+
+        updated_dough = dough_crud.update_dough(
+            created_dough,
+            changed_dough,
+            db,
+        )
+
+        assert updated_dough.name == 'new_dough'
+
+        dough_crud.delete_dough_by_id(created_dough.id, db)
+
+def test_create_dough_has_correct_stock(db):
+    expected_stock = 20
+
+    dough = DoughCreateSchema(
+        name='stock_test_dough',
+        price=Decimal('2.50'),
+        description='stock test',
+        stock=expected_stock,
+    )
+
+    created_dough = dough_crud.create_dough(dough, db)
+
+    assert created_dough.stock == expected_stock
+
+    dough_crud.delete_dough_by_id(created_dough.id, db)
