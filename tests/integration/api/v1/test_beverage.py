@@ -55,3 +55,52 @@ def test_beverage_create_read_delete(db):
     # Assert: Correct beverage was deleted from database
     deleted_beverage = beverage_crud.get_beverage_by_id(created_beverage_id, db)
     assert deleted_beverage is None
+
+def test_beverage_update(db):
+    # Arrange: create a beverage
+    updated_stock = 30
+    beverage = BeverageCreateSchema(
+        name='test-fanta',
+        price=1.50,
+        description='Orange',
+        stock=20
+    )
+    db_beverage = beverage_crud.create_beverage(beverage, db)
+
+    # Act: update the beverage
+    updated_schema = BeverageCreateSchema(
+        name='test-fanta-updated',
+        price=2.00,
+        description='Orange updated',
+        stock=updated_stock
+    )
+    updated_beverage = beverage_crud.update_beverage(db_beverage, updated_schema, db)
+
+    # Assert: values were updated
+    assert updated_beverage.name == 'test-fanta-updated'
+    assert updated_beverage.price == Decimal('2.00')
+    assert updated_beverage.stock == updated_stock
+
+    # Cleanup
+    beverage_crud.delete_beverage_by_id(updated_beverage.id, db)
+
+def test_beverage_get_by_name(db):
+    # Arrange: create a beverage
+    beverage = BeverageCreateSchema(
+        name='test-sprite',
+        price=Decimal('1.80'),
+        description='Zitrone',
+        stock=15
+    )
+    db_beverage = beverage_crud.create_beverage(beverage, db)
+
+    # Act: get beverage by name
+    found_beverage = beverage_crud.get_beverage_by_name('test-sprite', db)
+
+    # Assert: correct beverage was found
+    assert found_beverage is not None
+    assert found_beverage.id == db_beverage.id
+    assert found_beverage.name == 'test-sprite'
+
+    # Cleanup
+    beverage_crud.delete_beverage_by_id(db_beverage.id, db)
