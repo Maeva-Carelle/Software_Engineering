@@ -29,18 +29,18 @@ def create_test_order(db):
     db_user = user_crud.create_user(user, db)
 
     address = AddressCreateSchema(
-        street='Schoefferstrasse',
-        post_code='64295',
-        house_number=3,
-        country='Germany',
-        town='Darmstadt',
-        first_name='Test',
-        last_name='User',
+        street = 'Schoefferstrasse',
+        post_code = '64295',
+        house_number = 3,
+        country = 'Germany',
+        town = 'Darmstadt',
+        first_name = 'Test',
+        last_name = 'User',
     )
 
     order = OrderCreateSchema(
-        address=address,
-        user_id=db_user.id,
+        address = address,
+        user_id = db_user.id,
     )
 
     db_order = order_crud.create_order(order, db)
@@ -87,7 +87,7 @@ def test_get_price_of_empty_order(db):
     # Arrange + Act: create test order
     db_user, db_order = create_test_order(db)
 
-    # Act: calculate price of order
+    # Act: calculate order price
     price = order_crud.get_price_of_order(db_order.id, db)
 
     # Assert: empty order has price 0
@@ -97,6 +97,79 @@ def test_get_price_of_empty_order(db):
     order_crud.delete_order_by_id(db_order.id, db)
     user_crud.delete_user_by_id(db_user.id, db)
 
+def test_get_price_of_order(db):
+
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
+
+    pizza_price = 15.50
+    beverage_price = 4.50
+    beverage_quantity = 3
+    expected_price = pizza_price + beverage_price * beverage_quantity
+
+    # Arrange: instantiate a new dough object
+    dough = DoughCreateSchema(
+        name='test-price-dough',
+        price=1.00,
+        description='Test dough',
+        stock=50,
+    )
+
+    # Act: add dough to database
+    db_dough = dough_crud.create_dough(dough, db)
+
+    # Arrange: instantiate a new pizza type object
+    pizza_type = PizzaTypeCreateSchema(
+        name='test-preis-pizza-type',
+        price=pizza_price,
+        description='Test pizza type',
+        dough_id=db_dough.id,
+    )
+
+    # Act: add pizza type to database
+    db_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
+
+    # Act: add pizza to order
+    db_pizza = order_crud.add_pizza_to_order(db_order, db_pizza_type, db)
+
+    # Arrange: instantiate a new beverage object
+    beverage = BeverageCreateSchema(
+        name = 'test-price-beverage',
+        price = beverage_price,
+        description = 'Test beverage',
+        stock = 50,
+    )
+
+    # Act: add beverage to database
+    db_beverage = beverage_crud.create_beverage(beverage, db)
+
+    # Arrange: instantiate a new beverage quantity object
+    beverage_quantity_schema = OrderBeverageQuantityCreateSchema(
+        beverage_id=db_beverage.id,
+        quantity=beverage_quantity,
+    )
+
+    # Act: add beverage to order
+    order_crud.create_beverage_quantity(
+        db_order,
+        beverage_quantity_schema,
+        db,
+    )
+
+    # Act: calculate price of order
+    price = order_crud.get_price_of_order(db_order.id, db)
+
+    # Assert: order price
+    assert price == pytest.approx(expected_price)
+
+    # Cleanup
+    order_crud.delete_beverage_from_order(db_order.id, db_beverage.id, db)
+    order_crud.delete_pizza_from_order(db_order, db_pizza.id, db)
+    order_crud.delete_order_by_id(db_order.id, db)
+    beverage_crud.delete_beverage_by_id(db_beverage.id, db)
+    pizza_type_crud.delete_pizza_type_by_id(db_pizza_type.id, db)
+    dough_crud.delete_dough_by_id(db_dough.id, db)
+    user_crud.delete_user_by_id(db_user.id, db)
 
 def test_order_update_status(db):
 
