@@ -2,10 +2,17 @@ import pytest
 
 import app.api.v1.endpoints.order.crud as order_crud
 import app.api.v1.endpoints.user.crud as user_crud
+import app.api.v1.endpoints.dough.crud as dough_crud
+import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
+import app.api.v1.endpoints.beverage.crud as beverage_crud
 from app.api.v1.endpoints.order.address.schemas import AddressCreateSchema
 from app.api.v1.endpoints.order.schemas import OrderCreateSchema
+from app.api.v1.endpoints.order.schemas import OrderBeverageQuantityCreateSchema
 from app.api.v1.endpoints.user.schemas import UserCreateSchema
-
+from app.api.v1.endpoints.dough.schemas import DoughCreateSchema
+from app.api.v1.endpoints.pizza_type.schemas import PizzaTypeCreateSchema
+from app.api.v1.endpoints.beverage.schemas import BeverageCreateSchema
+from app.database.models import OrderStatus
 from app.database.connection import SessionLocal
 
 
@@ -17,19 +24,10 @@ def db():
     finally:
         db.close()
 
-
-def test_order_create_read_delete(db):
-    new_user_name = 'test_order_user'
-    number_of_orders_before = len(order_crud.get_all_orders(db))
-
-    # Arrange: Instantiate a new user object
-    user = UserCreateSchema(username=new_user_name)
-
-    # Act: Add user to database
+def create_test_order(db):
+    user = UserCreateSchema(username='test_user')
     db_user = user_crud.create_user(user, db)
-    created_user_id = db_user.id
 
-    # Arrange: Instantiate a new address object for the order
     address = AddressCreateSchema(
         street='Schoefferstrasse',
         post_code='64295',
@@ -40,14 +38,23 @@ def test_order_create_read_delete(db):
         last_name='User',
     )
 
-    # Arrange: create order object
     order = OrderCreateSchema(
         address=address,
-        user_id=created_user_id,
+        user_id=db_user.id,
     )
 
-    # Act: add order to database
     db_order = order_crud.create_order(order, db)
+
+    return db_user, db_order
+
+
+def test_order_create_read_delete(db):
+
+    number_of_orders_before = len(order_crud.get_all_orders(db))
+
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
+    created_user_id = db_user.id
     created_order_id = db_order.id
 
     # Assert: one more order in database
@@ -76,36 +83,170 @@ def test_order_create_read_delete(db):
     user_crud.delete_user_by_id(created_user_id, db)
 
 def test_get_price_of_empty_order(db):
-        # Arrange: create user
-        test_user = UserCreateSchema(username='test_order_user')
-        db_user = user_crud.create_user(test_user, db)
 
-        # Arrange: create address
-        address = AddressCreateSchema(
-            street='Schoefferstrasse',
-            post_code='64295',
-            house_number=3,
-            country='Germany',
-            town='Darmstadt',
-            first_name='Test',
-            last_name='User',
-        )
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
 
-        # Arrange: create empty order
-        order = OrderCreateSchema(
-            address=address,
-            user_id=db_user.id,
-        )
-        db_order = order_crud.create_order(order, db)
+    # Act: calculate price of order
+    price = order_crud.get_price_of_order(db_order.id, db)
+
+    # Assert: empty order has price 0
+    assert price == 0
+
+    # Cleanup
+    order_crud.delete_order_by_id(db_order.id, db)
+    user_crud.delete_user_by_id(db_user.id, db)
 
 
-        # Act: calculate price of order
-        price = order_crud.get_price_of_order(db_order.id, db)
+def test_order_update_status(db):
 
-        # Assert: empty order has price 0
-        assert price == 0
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
+
+    # Act: update order status
+    updated_order = order_crud.update_order_status(
+        db_order,
+        OrderStatus.PREPARING,
+        db,
+    )
+
+    # Assert: order status was updated
+    assert updated_order.order_status == OrderStatus.PREPARING
+
+    read_order = order_crud.get_order_by_id(db_order.id, db)
+    assert read_order.order_status == OrderStatus.PREPARING
+
+    # Cleanup
+    order_crud.delete_order_by_id(db_order.id, db)
+    user_crud.delete_user_by_id(db_user.id, db)
 
 
-        # Cleanup
-        order_crud.delete_order_by_id(db_order.id, db)
-        user_crud.delete_user_by_id(db_user.id, db)
+def test_order_add_read_delete_pizza(db):
+
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
+
+    # Arrange: Instantiate a new dough object
+    dough = DoughCreateSchema(
+        name='test-order-dough',
+        price=1.00,
+        description='Test dough',
+        stock=50,
+    )
+
+    # Act: Add dough to database
+    db_dough = dough_crud.create_dough(dough, db)
+
+    # Arrange: Instantiate a new pizza_type object
+    pizza_type = PizzaTypeCreateSchema(
+        name='test-order-pizza-type',
+        price=10.50,
+        description='Test pizza type',
+        dough_id=db_dough.id,
+    )
+
+    # Act: Add pizza_type to database
+    db_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
+
+    # Act: add pizza to order
+    db_pizza = order_crud.add_pizza_to_order(db_order, db_pizza_type, db)
+    created_pizza_id = db_pizza.id
+
+    # Assert: pizza can be read by id
+    read_pizza = order_crud.get_pizza_by_id(created_pizza_id, db)
+    assert read_pizza.id == created_pizza_id
+    assert read_pizza.pizza_type_id == db_pizza_type.id
+
+    # Assert: pizza is listed for order
+    pizzas = order_crud.get_all_pizzas_of_order(db_order, db)
+    assert len(pizzas) == 1
+    assert pizzas[0].id == created_pizza_id
+
+    # Act: delete pizza from order
+    deleted = order_crud.delete_pizza_from_order(db_order, created_pizza_id, db)
+
+    # Assert: pizza was deleted
+    assert deleted is True
+
+    # Cleanup
+    if created_pizza_id is not None:
+        order_crud.delete_pizza_from_order(db_order, created_pizza_id, db)
+
+    order_crud.delete_order_by_id(db_order.id, db)
+    pizza_type_crud.delete_pizza_type_by_id(db_pizza_type.id, db)
+    dough_crud.delete_dough_by_id(db_dough.id, db)
+    user_crud.delete_user_by_id(db_user.id, db)
+
+
+def test_order_add_update_delete_beverage(db):
+
+    # Arrange + Act: create test order
+    db_user, db_order = create_test_order(db)
+
+    # Arrange: Instantiate a new beverage object
+    beverage = BeverageCreateSchema(
+        name='test-order-beverage',
+        price= 2.50,
+        description='Test beverage',
+        stock=50,
+    )
+
+    # Act: Add beverage to database
+    db_beverage = beverage_crud.create_beverage(beverage, db)
+
+    # Arrange: Instantiate a new beverage quantity object
+    beverage_quantity = OrderBeverageQuantityCreateSchema(
+        beverage_id= db_beverage.id,
+        quantity=2,
+    )
+
+    # Act: add beverage to order
+    order_crud.create_beverage_quantity(
+        db_order,
+        beverage_quantity,
+        db,
+    )
+
+    # Assert: beverage quantity can be read
+    read_beverage_quantity = order_crud.get_beverage_quantity_by_id(
+        db_order.id,
+        db_beverage.id,
+        db,
+    )
+    assert read_beverage_quantity.quantity == 2
+
+    # Assert: beverage is listed for order
+    beverages = order_crud.get_joined_beverage_quantities_by_order(db_order.id, db)
+    assert len(beverages) == 1
+
+    # Act: update beverage quantity
+    updated_beverage_quantity = order_crud.update_beverage_quantity_of_order(
+        db_order.id,
+        db_beverage.id,
+        4,
+        db,
+    )
+
+    # Assert: beverage quantity updated
+    assert updated_beverage_quantity.quantity == 4
+
+    # Act: delete beverage from order
+    deleted = order_crud.delete_beverage_from_order(
+        db_order.id,
+        db_beverage.id,
+        db,
+    )
+
+    # Assert: beverage deleted from order
+    assert deleted is True
+    deleted_beverage_quantity = order_crud.get_beverage_quantity_by_id(
+        db_order.id,
+        db_beverage.id,
+        db,
+    )
+    assert deleted_beverage_quantity is None
+
+    order_crud.delete_beverage_from_order(db_order.id, db_beverage.id, db)
+    order_crud.delete_order_by_id(db_order.id, db)
+    beverage_crud.delete_beverage_by_id(db_beverage.id, db)
+    user_crud.delete_user_by_id(db_user.id, db)
