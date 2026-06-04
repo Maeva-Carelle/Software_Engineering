@@ -58,7 +58,7 @@ def test_topping_create_read_delete(db):
 
 def test_get_topping_by_name(db):
     new_topping_name = 'test-salami'
-    new_topping_price = 1.20
+    new_topping_price = Decimal('1.20')
     new_topping_description = 'Würzige Salami'
     new_topping_stock = 50
 
@@ -81,7 +81,7 @@ def test_get_topping_by_name(db):
     assert test_topping is not None
     assert test_topping.id == created_topping_id
     assert test_topping.name == new_topping_name
-    assert test_topping.price == pytest.approx(new_topping_price)
+    assert test_topping.price == new_topping_price
 
     # Cleanup: delete topping
     topping_crud.delete_topping_by_id(created_topping_id, db)

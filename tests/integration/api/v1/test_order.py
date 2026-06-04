@@ -213,7 +213,9 @@ def test_order_add_update_delete_beverage(db):
         db_beverage.id,
         db,
     )
-    assert read_beverage_quantity.quantity == 2
+
+    new_quantity = 2
+    assert read_beverage_quantity.quantity == new_quantity
 
     # Assert: beverage is listed for order
     beverages = order_crud.get_joined_beverage_quantities_by_order(db_order.id, db)
@@ -227,8 +229,10 @@ def test_order_add_update_delete_beverage(db):
         db,
     )
 
+    new_updated_quantity = 4
+
     # Assert: beverage quantity updated
-    assert updated_beverage_quantity.quantity == 4
+    assert updated_beverage_quantity.quantity == new_updated_quantity
 
     # Act: delete beverage from order
     deleted = order_crud.delete_beverage_from_order(
