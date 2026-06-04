@@ -108,9 +108,7 @@ deploy_application_to_staging:
     - rm final-kubeconfig
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
 
@@ -175,7 +173,6 @@ deploy_application_to_production:
     - rm final-kubeconfig
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH    # main pipeline
-      when: manual
     - if: $CI_PIPELINE_SOURCE == "schedule"            # exclude scheduled pipelines
       when: never
 
