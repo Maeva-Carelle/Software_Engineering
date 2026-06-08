@@ -282,7 +282,7 @@ service_testing:
     name: $CI_REGISTRY_IMAGE/$DEVELOPMENT_CONTAINER_NAME:$DEVELOPMENT_CONTAINER_TAG
     entrypoint: [""]
   needs:
-    - cleanup_staging_database
+    - migrate_database_in_staging
   variables:
     API_SERVER: $team_instance_link # $team_instance_link= Project → Settings → CI/CD → Variables; insert link to your API website without http:// e.g. girschick-mo1-gray.se-ss25.users.h-da.cloud
     API_PORT: 30080  # insert port of your API website
@@ -295,25 +295,3 @@ service_testing:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
  
-cleanup_staging_database:
-  stage: acceptance
-  needs:
-    - migrate_database_in_staging
-  image:
-    name: registry.code.fbi.h-da.de/software-engineering/containers/se-container-registry/dtzar/helm-kubectl:3.10.3
-    entrypoint: [ '' ]
-  variables:
-    GIT_DEPTH: 1
-  before_script:
-    - cp infra/deployment/kubeconfig final-kubeconfig
-    - sed -i "s|enter_instace_url|$team_instance_link|g" final-kubeconfig
-    - sed -i "s|enter_kubernetes_token|$dashboard_token|g" final-kubeconfig
-  script:
-    - export POD_NAME=`kubectl --kubeconfig=final-kubeconfig get pods --namespace staging --no-headers -l cnpg.io/cluster=database-staging -o custom-columns=":metadata.name"`
-    - kubectl --kubeconfig=final-kubeconfig exec $POD_NAME --namespace staging -c postgres -- sh -c 'psql -d $POSTGRES_DATABASE -c "TRUNCATE TABLE customer_order, pizza_type_topping_quantity, order_beverage_quantity, pizza, pizza_type, topping, dough, beverage, \"user\", address RESTART IDENTITY CASCADE;"'
-    - rm final-kubeconfig
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-      when: never 
