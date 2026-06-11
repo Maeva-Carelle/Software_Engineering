@@ -19,7 +19,13 @@ def create_order(schema: OrderCreateSchema, db: Session):
     db.add(order)
     db.commit()
 
-    logging.info('Order with id {} created for user with id {}.Order status is: {}'.format(order.id, order.user_id, order.order_status))
+    logging.info(
+        'Order with id {} created for user with id {}.Order status is: {}'.format(
+      order.id,
+            order.user_id,
+            order.order_status
+        )
+    )
     return order
 
 
@@ -38,9 +44,13 @@ def delete_order_by_id(order_id: uuid.UUID, db: Session):
     if entity:
         db.delete(entity)
         db.commit()
-        logging.info("Order with id {} is deleted".format(order_id))
+        logging.info('Order with id {} is deleted'.format(order_id))
     else:
-        logging.warning("Deleting not possible. Order with id {} does not exist.".format(order_id))
+        logging.warning(
+            'Deleting not possible. Order with id {} does not exist.'.format(
+                order_id
+            )
+        )
 
 
 def update_order_status(order: Order, changed_order: OrderStatus, db: Session):
@@ -48,7 +58,12 @@ def update_order_status(order: Order, changed_order: OrderStatus, db: Session):
 
     db.commit()
     db.refresh(order)
-    logging.info('Order-ID: {} => Order status was updated to: {}'.format(order.id, order.order_status))
+    logging.info(
+        'Order-ID: {} => Order status was updated to: {}'.format(
+      order.id,
+            order.order_status
+        )
+    )
     return order
 
 
@@ -59,7 +74,12 @@ def create_pizza(pizza_type: PizzaType,
         entity.pizza_type_id = pizza_type.id
     db.add(entity)
     db.commit()
-    logging.info('Pizza-Type {} was created with the following pizza-id: {}'.format(pizza_type.name, pizza_type.id))
+    logging.info(
+        'Pizza-Type {} was created with the following pizza-id: {}'.format(
+      pizza_type.name,
+            pizza_type.id
+        )
+    )
     return entity
 
 
@@ -69,7 +89,12 @@ def add_pizza_to_order(order: Order, pizza_type: PizzaType,
     order.pizzas.append(pizza)
     db.commit()
     db.refresh(order)
-    logging.info('Pizza {} was added to the order: {}'.format(pizza_type.name, order.id))
+    logging.info(
+        'Pizza {} was added to the order: {}'.format(
+      pizza_type.name,
+            order.id
+        )
+    )
     return pizza
 
 
@@ -95,10 +120,21 @@ def delete_pizza_from_order(order: Order, pizza_id: uuid.UUID, db: Session):
     if entity:
         db.delete(entity)
         db.commit()
-        logging.info("Pizza {} was deleted from the order {}".format(pizza_id,order.id))
+        logging.info(
+            'Pizza {} was deleted from the order {}'.format(
+          pizza_id,
+                order.id
+            )
+        )
         return True
     else:
-        logging.warning("Deleting pizza from the order {} not possible. Pizza with id {} does not exist.".format( order.id, pizza_id))
+        logging.warning(
+            'Deleting pizza from the order {} not possible. '
+            'Pizza with id {} does not exist.'.format(
+          order.id,
+                pizza_id
+            )
+        )
         return False
 
 
@@ -111,7 +147,12 @@ def create_beverage_quantity(
     order.beverages.append(entity)
     db.commit()
     db.refresh(order)
-    logging.info("Beverage with id {} was added to order {} with quantity {}".format(schema.beverage_id, order.id, schema.quantity))
+    logging.info(
+        'Beverage with id {} was added to order {} with quantity {}'.format(
+      schema.beverage_id,
+            order.id, schema.quantity
+        )
+    )
     return entity
 
 
@@ -143,9 +184,21 @@ def update_beverage_quantity_of_order(order_id: uuid.UUID, beverage_id: uuid.UUI
         setattr(order_beverage, 'quantity', new_quantity)
         db.commit()
         db.refresh(order_beverage)
-        logging.info("Quantity of beverage {} in the order {} was updated to {}".format(beverage_id,order_id,new_quantity))
+        logging.info(
+            'Quantity of beverage {} in the order {} was updated to {}'.format(
+          beverage_id,
+                order_id,
+                new_quantity
+            )
+        )
     else:
-        logging.warning("Quantity of beverage {} in order {} could not be updated because the beverage is not assigned to this order".format(beverage_id,order_id))
+        logging.warning(
+            'Quantity of beverage {} in order {} could not be updated '
+            'because the beverage is not assigned to this order'.format(
+          beverage_id,
+                order_id
+            )
+        )
 
     return order_beverage
 
@@ -156,10 +209,21 @@ def delete_beverage_from_order(order_id: uuid.UUID, beverage_id: uuid.UUID, db: 
     if entity:
         db.delete(entity)
         db.commit()
-        logging.info("Beverage {} was deleted from order {}".format(beverage_id,order_id))
+        logging.info(
+            'Beverage {} was deleted from order {}'.format(
+          beverage_id,
+                order_id
+            )
+        )
         return True
     else:
-        logging.warning("Deleting unsuccessful, because no beverage with id {} was found for order {}.".format(beverage_id,order_id))
+        logging.warning(
+            'Deleting unsuccessful, because no beverage '
+            'with id {} was found for order {}.'.format(
+          beverage_id,
+                order_id
+            )
+        )
         return False
 
 
