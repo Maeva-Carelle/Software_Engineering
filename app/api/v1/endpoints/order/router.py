@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List, Optional, TypeVar, Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
