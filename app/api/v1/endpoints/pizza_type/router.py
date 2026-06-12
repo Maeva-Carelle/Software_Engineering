@@ -1,3 +1,4 @@
+import logging
 import uuid
 from typing import List, TypeVar, Annotated
 
@@ -17,6 +18,7 @@ from app.database.connection import SessionLocal
 
 ITEM_NOT_FOUND = 'Item not found' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung derselben Fehlermeldung.
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -39,20 +41,45 @@ def create_pizza_type(
         pizza_type: PizzaTypeCreateSchema, request: Request,
         response: Response, db: Annotated[Session, Depends(get_db)],
 ):
-    pizza_type_found = pizza_type_crud.get_pizza_type_by_name(pizza_type.name, db)
+    logger.info(
+        f"Attempting to create pizza type with "
+        f"name='{pizza_type.name}' and dough_id={pizza_type.dough_id}"
+    )
+
+    pizza_type_found = pizza_type_crud.get_pizza_type_by_name(
+        pizza_type.name,
+        db,
+    )
 
     if pizza_type_found:
+        logger.warning(
+            f"Conflict while creating pizza type: "
+            f"name='{pizza_type.name}' already exists"
+        )
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
     dough = dough_crud.get_dough_by_id(pizza_type.dough_id, db)
+
     if not dough:
+        logger.warning(
+            f'Pizza type creation failed: '
+            f'dough id={pizza_type.dough_id} not found'
+        )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
-    new_pizza_type = pizza_type_crud.create_pizza_type(pizza_type, db)
+    new_pizza_type = pizza_type_crud.create_pizza_type(
+        pizza_type,
+        db,
+    )
+
+    logger.info(
+        f"Pizza type created successfully: "
+        f"id={new_pizza_type.id}, "
+        f"name='{new_pizza_type.name}'"
+    )
+
     response.status_code = status.HTTP_201_CREATED
     return new_pizza_type
-
-
 @router.put('/{pizza_type_id}', response_model=PizzaTypeSchema, tags=['pizza_type'])
 def update_pizza_type(
         pizza_type_id: uuid.UUID,
@@ -61,25 +88,64 @@ def update_pizza_type(
         response: Response,
         db: Annotated[Session, Depends(get_db)],
 ):
-    pizza_type_found = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+    logger.info(
+        f'Attempting to update pizza type id={pizza_type_id}'
+    )
+
+    pizza_type_found = pizza_type_crud.get_pizza_type_by_id(
+        pizza_type_id,
+        db,
+    )
+
     updated_pizza_type = None
 
     if pizza_type_found:
         if pizza_type_found.name == changed_pizza_type.name:
-            pizza_type_crud.update_pizza_type(pizza_type_found, changed_pizza_type, db)
+            pizza_type_crud.update_pizza_type(
+                pizza_type_found,
+                changed_pizza_type,
+                db,
+            )
+
+            logger.info(
+                f'Pizza type id={pizza_type_id} updated successfully'
+            )
+
             return Response(status_code=status.HTTP_204_NO_CONTENT)
-        else:
-            pizza_type_name_found = pizza_type_crud.get_pizza_type_by_name(changed_pizza_type.name, db)
-            if pizza_type_name_found:
-                raise HTTPException(status_code=status.HTTP_409_CONFLICT)
-            else:
-                updated_pizza_type = pizza_type_crud.create_pizza_type(changed_pizza_type, db)
-                response.status_code = status.HTTP_201_CREATED
+
+        pizza_type_name_found = pizza_type_crud.get_pizza_type_by_name(
+            changed_pizza_type.name,
+            db,
+        )
+
+        if pizza_type_name_found:
+            logger.warning(
+                f"Conflict while updating pizza type "
+                f"id={pizza_type_id}: "
+                f"name='{changed_pizza_type.name}' already exists"
+            )
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT)
+
+        updated_pizza_type = pizza_type_crud.create_pizza_type(
+            changed_pizza_type,
+            db,
+        )
+
+        logger.info(
+            f'Pizza type recreated successfully: '
+            f'id={updated_pizza_type.id}'
+        )
+
+        response.status_code = status.HTTP_201_CREATED
+
     else:
+        logger.warning(
+            f'Update failed: '
+            f'pizza type id={pizza_type_id} not found'
+        )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return updated_pizza_type
-
 
 @router.get('/{pizza_type_id}', response_model=PizzaTypeSchema, tags=['pizza_type'])
 def get_pizza_type(
@@ -95,17 +161,36 @@ def get_pizza_type(
 
 
 @router.delete('/{pizza_type_id}', response_model=None, tags=['pizza_type'])
-def delete_pizza_type(pizza_type_id: uuid.UUID,
-                      db: Annotated[Session, Depends(get_db)],
-                      ):
-    pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+def delete_pizza_type(
+        pizza_type_id: uuid.UUID,
+        db: Annotated[Session, Depends(get_db)],
+):
+    logger.info(
+        f'Attempting to delete pizza type id={pizza_type_id}'
+    )
+
+    pizza_type = pizza_type_crud.get_pizza_type_by_id(
+        pizza_type_id,
+        db,
+    )
 
     if not pizza_type:
+        logger.warning(
+            f'Delete failed: '
+            f'pizza type id={pizza_type_id} not found'
+        )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
-    pizza_type_crud.delete_pizza_type_by_id(pizza_type_id, db)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    pizza_type_crud.delete_pizza_type_by_id(
+        pizza_type_id,
+        db,
+    )
 
+    logger.info(
+        f'Pizza type id={pizza_type_id} deleted successfully'
+    )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 # Due to mypy error, this workaround is needed for Union
 # see pull request https://github.com/python/mypy/pull/8779
@@ -154,20 +239,59 @@ def create_pizza_type_topping(
         response: Response,
         db: Annotated[Session, Depends(get_db)],
 ):
-    pizza_type = pizza_type_crud.get_pizza_type_by_id(pizza_type_id, db)
+    logger.info(
+        f'Attempting to add topping '
+        f'{topping_quantity.topping_id} '
+        f'to pizza type {pizza_type_id}'
+    )
+
+    pizza_type = pizza_type_crud.get_pizza_type_by_id(
+        pizza_type_id,
+        db,
+    )
+
     if not pizza_type:
+        logger.warning(
+            f'Pizza type {pizza_type_id} '
+            f'not found while adding topping'
+        )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
-    if not topping_crud.get_topping_by_id(topping_quantity.topping_id, db):
+    if not topping_crud.get_topping_by_id(
+            topping_quantity.topping_id,
+            db,
+    ):
+        logger.warning(
+            f'Topping {topping_quantity.topping_id} '
+            f'not found for pizza type {pizza_type_id}'
+        )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
-    topping_quantity_found = pizza_type_crud.get_topping_quantity_by_id(pizza_type_id, topping_quantity.topping_id, db)
+    topping_quantity_found = pizza_type_crud.get_topping_quantity_by_id(
+        pizza_type_id,
+        topping_quantity.topping_id,
+        db,
+    )
+
     if topping_quantity_found:
+        logger.warning(
+            f'Topping {topping_quantity.topping_id} '
+            f'already assigned to pizza type {pizza_type_id}'
+        )
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
-    new_topping_quantity = pizza_type_crud.create_topping_quantity(pizza_type, topping_quantity, db)
-    return new_topping_quantity
+    new_topping_quantity = pizza_type_crud.create_topping_quantity(
+        pizza_type,
+        topping_quantity,
+        db,
+    )
 
+    logger.info(
+        f'Topping {topping_quantity.topping_id} '
+        f'added successfully to pizza type {pizza_type_id}'
+    )
+
+    return new_topping_quantity
 
 @router.get(
     '/{pizza_type_id}/dough',
