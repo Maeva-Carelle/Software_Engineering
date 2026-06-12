@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List, Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -33,6 +34,7 @@ def create_beverage(beverage: BeverageCreateSchema,
     beverage_found = beverage_crud.get_beverage_by_name(beverage.name, db)
 
     if beverage_found:
+        logging.warning('Beverage with name {} already exists when trying to create beverage'.format(beverage.name))
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
     new_beverage = beverage_crud.create_beverage(beverage, db)
@@ -52,15 +54,20 @@ def update_beverage(
     if beverage_found:
         if beverage_found.name == changed_beverage.name:
             beverage_crud.update_beverage(beverage_found, changed_beverage, db)
+            logging.info('Beverage {} updated with name {}'.format(beverage_id, changed_beverage.name))
             return Response(status_code=status.HTTP_204_NO_CONTENT)
         else:
             beverage_name_found = beverage_crud.get_beverage_by_name(changed_beverage.name, db)
             if beverage_name_found:
+                logging.warning(
+                    'Beverage with name {} already exists when trying to update beverage {}'.format(
+                        changed_beverage.name, beverage_id))
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT)
             else:
                 updated_beverage = beverage_crud.create_beverage(changed_beverage, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('Beverage {} not found when trying to update beverage'.format(beverage_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return updated_beverage
@@ -74,6 +81,7 @@ def get_beverage(
     beverage = beverage_crud.get_beverage_by_id(beverage_id, db)
 
     if not beverage:
+        logging.error('Beverage {} not found when trying to get beverage'.format(beverage_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return beverage
@@ -86,7 +94,9 @@ def delete_beverage(
     beverage = beverage_crud.get_beverage_by_id(beverage_id, db)
 
     if not beverage:
+        logging.error('Beverage {} not found when trying to delete beverage'.format(beverage_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     beverage_crud.delete_beverage_by_id(beverage_id, db)
+    logging.info('Beverage {} deleted'.format(beverage_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)

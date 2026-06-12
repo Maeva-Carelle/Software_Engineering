@@ -1,4 +1,5 @@
 import uuid
+import logging
 from typing import List, Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status, HTTPException
@@ -35,6 +36,7 @@ def create_topping(topping: ToppingCreateSchema,
     topping_found = topping_crud.get_topping_by_name(topping.name, db)
 
     if topping_found:
+        logging.warning('Topping with name {} already exists when trying to create topping'.format(topping.name))
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
     new_topping = topping_crud.create_topping(topping, db)
@@ -55,15 +57,20 @@ def update_topping(
     if topping_found:
         if topping_found.name == changed_topping.name:
             topping_crud.update_topping(topping_found, changed_topping, db)
+            logging.info('Topping {} updated with name {}'.format(topping_id, changed_topping.name))
             return Response(status_code=status.HTTP_204_NO_CONTENT)
         else:
             topping_name_found = topping_crud.get_topping_by_name(changed_topping.name, db)
             if topping_name_found:
+                logging.warning(
+                    'Topping with name {} already exists when trying to update topping {}'.format(
+                        changed_topping.name, topping_id))
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT)
             else:
                 updated_topping = topping_crud.create_topping(changed_topping, db)
                 response.status_code = status.HTTP_201_CREATED
     else:
+        logging.error('Topping {} not found when trying to update topping'.format(topping_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return updated_topping
@@ -77,6 +84,7 @@ def get_topping(topping_id: uuid.UUID,
     topping = topping_crud.get_topping_by_id(topping_id, db)
 
     if not topping:
+        logging.error('Topping {} not found when trying to get topping'.format(topping_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     return topping
@@ -87,7 +95,9 @@ def delete_topping(topping_id: uuid.UUID, db: Annotated[Session, Depends(get_db)
     topping = topping_crud.get_topping_by_id(topping_id, db)
 
     if not topping:
+        logging.error('Topping {} not found when trying to delete topping'.format(topping_id))
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
     topping_crud.delete_topping_by_id(topping_id, db)
+    logging.info('Topping {} deleted'.format(topping_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
