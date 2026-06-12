@@ -62,8 +62,8 @@ def create_pizza_type(
 
     if not dough:
         logger.warning(
-            f"Pizza type creation failed: "
-            f"dough id={pizza_type.dough_id} not found"
+            f'Pizza type creation failed: '
+            f'dough id={pizza_type.dough_id} not found'
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
@@ -89,7 +89,7 @@ def update_pizza_type(
         db: Annotated[Session, Depends(get_db)],
 ):
     logger.info(
-        f"Attempting to update pizza type id={pizza_type_id}"
+        f'Attempting to update pizza type id={pizza_type_id}'
     )
 
     pizza_type_found = pizza_type_crud.get_pizza_type_by_id(
@@ -108,7 +108,7 @@ def update_pizza_type(
             )
 
             logger.info(
-                f"Pizza type id={pizza_type_id} updated successfully"
+                f'Pizza type id={pizza_type_id} updated successfully'
             )
 
             return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -132,16 +132,16 @@ def update_pizza_type(
         )
 
         logger.info(
-            f"Pizza type recreated successfully: "
-            f"id={updated_pizza_type.id}"
+            f'Pizza type recreated successfully: '
+            f'id={updated_pizza_type.id}'
         )
 
         response.status_code = status.HTTP_201_CREATED
 
     else:
         logger.warning(
-            f"Update failed: "
-            f"pizza type id={pizza_type_id} not found"
+            f'Update failed: '
+            f'pizza type id={pizza_type_id} not found'
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
@@ -166,7 +166,7 @@ def delete_pizza_type(
         db: Annotated[Session, Depends(get_db)],
 ):
     logger.info(
-        f"Attempting to delete pizza type id={pizza_type_id}"
+        f'Attempting to delete pizza type id={pizza_type_id}'
     )
 
     pizza_type = pizza_type_crud.get_pizza_type_by_id(
@@ -176,8 +176,8 @@ def delete_pizza_type(
 
     if not pizza_type:
         logger.warning(
-            f"Delete failed: "
-            f"pizza type id={pizza_type_id} not found"
+            f'Delete failed: '
+            f'pizza type id={pizza_type_id} not found'
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
@@ -187,7 +187,7 @@ def delete_pizza_type(
     )
 
     logger.info(
-        f"Pizza type id={pizza_type_id} deleted successfully"
+        f'Pizza type id={pizza_type_id} deleted successfully'
     )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -240,9 +240,9 @@ def create_pizza_type_topping(
         db: Annotated[Session, Depends(get_db)],
 ):
     logger.info(
-        f"Attempting to add topping "
-        f"{topping_quantity.topping_id} "
-        f"to pizza type {pizza_type_id}"
+        f'Attempting to add topping '
+        f'{topping_quantity.topping_id} '
+        f'to pizza type {pizza_type_id}'
     )
 
     pizza_type = pizza_type_crud.get_pizza_type_by_id(
@@ -252,8 +252,8 @@ def create_pizza_type_topping(
 
     if not pizza_type:
         logger.warning(
-            f"Pizza type {pizza_type_id} "
-            f"not found while adding topping"
+            f'Pizza type {pizza_type_id} '
+            f'not found while adding topping'
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
@@ -262,8 +262,8 @@ def create_pizza_type_topping(
             db,
     ):
         logger.warning(
-            f"Topping {topping_quantity.topping_id} "
-            f"not found for pizza type {pizza_type_id}"
+            f'Topping {topping_quantity.topping_id} '
+            f'not found for pizza type {pizza_type_id}'
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
@@ -275,8 +275,8 @@ def create_pizza_type_topping(
 
     if topping_quantity_found:
         logger.warning(
-            f"Topping {topping_quantity.topping_id} "
-            f"already assigned to pizza type {pizza_type_id}"
+            f'Topping {topping_quantity.topping_id} '
+            f'already assigned to pizza type {pizza_type_id}'
         )
         raise HTTPException(status_code=status.HTTP_409_CONFLICT)
 
@@ -287,8 +287,8 @@ def create_pizza_type_topping(
     )
 
     logger.info(
-        f"Topping {topping_quantity.topping_id} "
-        f"added successfully to pizza type {pizza_type_id}"
+        f'Topping {topping_quantity.topping_id} '
+        f'added successfully to pizza type {pizza_type_id}'
     )
 
     return new_topping_quantity
