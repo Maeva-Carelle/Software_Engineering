@@ -233,7 +233,7 @@ sonarqube-check:
       - .sonar/cache
   script: 
     - sonar-scanner
-  allow_failure: true 
+  allow_failure: false 
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"  
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH    
