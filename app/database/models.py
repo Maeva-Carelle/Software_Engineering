@@ -4,7 +4,7 @@ import enum
 import uuid
 from typing import List
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, Numeric, DateTime, String
+from sqlalchemy import CheckConstraint, ForeignKey, Integer, Numeric, DateTime
 from sqlalchemy.orm import relationship, mapped_column, Mapped, DeclarativeBase
 from sqlalchemy.sql import func
 
