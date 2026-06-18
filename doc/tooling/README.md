@@ -147,6 +147,7 @@ If you like it convenient: Add a button for ruff to your toolbar!
 # GrayLog
 
 - What is the purpose of GrayLog?
+  - Graylog is used to collect, store, search and analyze log messages from the application. It helps to find errors and understand what happened in the system.
 
 - What logging levels are available?
   - In python the following logging levels are available: notset, debug, info, warning, error, critical
