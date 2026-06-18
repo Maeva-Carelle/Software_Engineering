@@ -149,11 +149,42 @@ If you like it convenient: Add a button for ruff to your toolbar!
 - What is the purpose of GrayLog?
 
 - What logging levels are available?
+  - In python the following logging levels are available: notset, debug, info, warning, error, critical
+  - In uvicorn the following logging levels are available: critical, error, warning, info, debug, trace
 
 - What is the default logging level?
+  - In Python the default logging level is: warning
+  - In uvicorn the default logging level is: info
+  - Furthermore a default level can be set in the project. In our case, we set the default logging level to debug in the main.py:
+  ```python
+  logging.basicConfig(format='%(asctime)s:%(levelname)s:%(message)s', level=logging.DEBUG)  # NOSONAR
+  ```
 
 - Give 3-4 examples for logging commands in Python:
   ```python
+  Example 1:
+
+  logging.info(
+      'Order with id {} created for user with id {}.Order status is: {}'.format(
+    order.id,
+          order.user_id,
+          order.order_status
+      )
+  )
+
+  Example 2:
+
+  logging.warning(
+      'Deleting not possible. Order with id {} does not exist.'.format(
+          order_id
+      )
+  )
+
+  Example 3:
+
+  logging.error(
+      'Order could not be created, because user with id {} does not exist.'.format(order.user_id)
+  )
 
   ```
 
