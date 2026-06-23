@@ -193,6 +193,28 @@ def test_order_update_status(db):
     order_crud.delete_order_by_id(db_order.id, db)
     user_crud.delete_user_by_id(db_user.id, db)
 
+def test_get_orders_by_status(db):
+    db_user_1, db_order_1 = create_test_order(db)
+    db_user_2, db_order_2 = create_test_order(db)
+
+    order_crud.update_order_status(
+        db_order_1,
+        OrderStatus.PREPARING,
+        db,
+    )
+
+    filtered_orders = order_crud.get_all_orders(
+        db,
+        OrderStatus.PREPARING,
+    )
+
+    assert db_order_1.id in [order.id for order in filtered_orders]
+    assert db_order_2.id not in [order.id for order in filtered_orders]
+
+    order_crud.delete_order_by_id(db_order_1.id, db)
+    order_crud.delete_order_by_id(db_order_2.id, db)
+    user_crud.delete_user_by_id(db_user_1.id, db)
+    user_crud.delete_user_by_id(db_user_2.id, db)
 
 def test_order_add_read_delete_pizza(db):
 
