@@ -211,6 +211,7 @@ def test_get_orders_by_status(db):
     assert db_order_1.id in [order.id for order in filtered_orders]
     assert db_order_2.id not in [order.id for order in filtered_orders]
 
+
     order_crud.delete_order_by_id(db_order_1.id, db)
     order_crud.delete_order_by_id(db_order_2.id, db)
     user_crud.delete_user_by_id(db_user_1.id, db)
