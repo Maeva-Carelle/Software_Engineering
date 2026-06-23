@@ -17,6 +17,7 @@ from app.api.v1.endpoints.order.schemas \
     OrderPriceSchema, OrderBeverageQuantityBaseSchema, OrderCreateSchema
 from app.api.v1.endpoints.user.schemas import UserSchema
 from app.database.connection import SessionLocal
+from app.database.models import OrderStatus
 
 ITEM_NOT_FOUND = 'Item not found' # SonarQube-Korrektur: Konstante statt mehrfacher Verwendung derselben Fehlermeldung.
 
@@ -34,9 +35,20 @@ def get_db():
 @router.get('', response_model=List[OrderSchema], tags=['order'])
 def get_all_orders(
         db: Annotated[Session, Depends(get_db)],
+        order_status: Optional[str] = None,
 ):
-    orders = order_crud.get_all_orders(db)
-    return orders
+    # Kein Filter gesetzt, dann alle Bestellungen anzeigen
+    if order_status is None:
+        return order_crud.get_all_orders(db)
+
+    # Fehlercode 409, wenn Status nicht existiert
+    if order_status not in OrderStatus.__members__:
+        logging.warning(
+            'Orders could not be filtered because status {} does not exist.'.format(order_status)
+        )
+        raise HTTPException(status_code=409, detail='Status {} does not exist'.format(order_status))
+
+    return order_crud.get_all_orders(db, OrderStatus(order_status))
 
 
 @router.post('', response_model=OrderSchema, status_code=status.HTTP_201_CREATED, tags=['order'])
@@ -543,3 +555,38 @@ def get_user_of_order(
 
     user = order.user
     return user
+
+
+@router.put(
+    '/{order_id}',
+    response_model=None,
+    tags=['order'],
+)
+def update_status_of_order(
+        order_id: uuid.UUID,
+        order_status: str,
+        db: Annotated[Session, Depends(get_db)],
+):
+    order = order_crud.get_order_by_id(order_id, db)
+
+    if not order:
+        logging.error(
+            'Status could not be updated because order {} does not exist.'.format(
+                order_id,
+            )
+        )
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+
+    if order_status not in OrderStatus.__members__:
+        logging.error(
+            'Status {} is not valid for order {}'.format(
+                order_status,
+                order_id,
+            )
+        )
+        return Response(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY)
+
+
+    order_crud.update_order_status(order, OrderStatus(order_status), db)
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
