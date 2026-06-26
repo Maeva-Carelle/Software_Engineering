@@ -41,12 +41,14 @@ def get_all_orders(
     if order_status is None:
         return order_crud.get_all_orders(db)
 
-    # Fehlercode 409, wenn Status nicht existiert
+    order_status = order_status.upper()
+
+    # Fehlercode 400, wenn Status nicht existiert
     if order_status not in OrderStatus.__members__:
         logging.warning(
             'Orders could not be filtered because status {} does not exist.'.format(order_status)
         )
-        raise HTTPException(status_code=409, detail='Status {} does not exist'.format(order_status))
+        raise HTTPException(status_code=400, detail='Status {} does not exist'.format(order_status))
 
     return order_crud.get_all_orders(db, OrderStatus(order_status))
 
@@ -576,6 +578,8 @@ def update_status_of_order(
             )
         )
         return Response(status_code=status.HTTP_404_NOT_FOUND)
+
+    order_status = order_status.upper()
 
     if order_status not in OrderStatus.__members__:
         logging.error(
