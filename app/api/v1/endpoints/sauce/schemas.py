@@ -16,6 +16,7 @@ class SauceBaseSchema(BaseModel):
     name: str
     price: float
     description: str
+    stock: int
     spice_level: SpiceLevel
 
 

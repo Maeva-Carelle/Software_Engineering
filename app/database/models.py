@@ -38,11 +38,12 @@ class Sauce(Base):
     name: Mapped[str] = mapped_column(nullable=False, unique=True)
     price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     description: Mapped[str] = mapped_column(nullable=False, default='')
+    stock: Mapped[int] = mapped_column(CheckConstraint(STOCK_GREATER_EQUAL_ZERO), nullable=False)
     spice_level: Mapped[SpiceLevel] = mapped_column(nullable=False)
 
     def __repr__(self):
-        return "Sauce(id='%s', name='%s', price='%s', description='%s', spice_level='%s')" \
-            % (self.id, self.name, self.price, self.description, self.spice_level)
+        return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s', spice_level='%s')" \
+            % (self.id, self.name, self.price, self.description, self.stock, self.spice_level)
 
 
 class PizzaType(Base):

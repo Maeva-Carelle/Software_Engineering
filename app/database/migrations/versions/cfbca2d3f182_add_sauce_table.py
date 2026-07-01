@@ -23,6 +23,7 @@ def upgrade():
         sa.Column('name', sa.String(), nullable=False),
         sa.Column('price', sa.Numeric(precision=10, scale=2), nullable=False),
         sa.Column('description', sa.String(), nullable=False),
+        sa.Column('stock', sa.Integer(), nullable=False),
         sa.Column('spice_level', sa.Enum('MILD', 'MEDIUM', 'HOT', name='spicelevel'), nullable=False),
         sa.PrimaryKeyConstraint('id'),
         sa.UniqueConstraint('name'),
