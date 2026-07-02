@@ -2,6 +2,7 @@ import uuid
 
 from sqlalchemy.orm import Session
 
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 from app.api.v1.endpoints.pizza_type.schemas import \
     PizzaTypeCreateSchema, \
     PizzaTypeToppingQuantityCreateSchema
@@ -10,6 +11,8 @@ from app.database.models import PizzaType, PizzaTypeToppingQuantity
 
 def create_pizza_type(schema: PizzaTypeCreateSchema, db: Session):
     entity = PizzaType(**schema.dict())
+    if entity.sauce_id is None:
+        entity.sauce_id = sauce_crud.get_or_create_default_sauce(db).id
     db.add(entity)
     db.commit()
     return entity
@@ -33,6 +36,9 @@ def get_all_pizza_types(db: Session):
 def update_pizza_type(pizza_type: PizzaType, changed_pizza_type: PizzaTypeCreateSchema, db: Session):
     for key, value in changed_pizza_type.dict().items():
         setattr(pizza_type, key, value)
+
+    if pizza_type.sauce_id is None:
+        pizza_type.sauce_id = sauce_crud.get_or_create_default_sauce(db).id
 
     db.commit()
     db.refresh(pizza_type)
