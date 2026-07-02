@@ -1,7 +1,9 @@
 import uuid
+from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from app.api.v1.endpoints.sauce.schemas import SauceSchema
 from app.api.v1.endpoints.topping.schemas import ToppingBaseSchema
 
 
@@ -15,10 +17,12 @@ class PizzaTypeBaseSchema(BaseModel):
 
 class PizzaTypeCreateSchema(PizzaTypeBaseSchema):
     dough_id: uuid.UUID
+    sauce_id: Optional[uuid.UUID] = None
 
 
 class PizzaTypeSchema(PizzaTypeBaseSchema):
     id: uuid.UUID
+    sauce: SauceSchema
 
 
 class PizzaTypeToppingQuantityBaseSchema(BaseModel):
