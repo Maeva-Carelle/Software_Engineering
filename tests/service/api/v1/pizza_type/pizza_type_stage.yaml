@@ -29,6 +29,7 @@ stages:
         price: !float "{pizza_price:f}"
         description: "{pizza_description}"
         id: !anything
+        sauce: !anything
       save:
         json:
           pizza_type_id: id
