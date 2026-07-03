@@ -24,7 +24,28 @@ class OrderStatus(str, enum.Enum):
     COMPLETED = 'COMPLETED'
 
 
+class SpiceLevel(str, enum.Enum):
+    MILD = 'MILD'
+    MEDIUM = 'MEDIUM'
+    HOT = 'HOT'
+
+
 # models
+class Sauce(Base):
+    __tablename__ = 'sauce'
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(nullable=False, unique=True)
+    price: Mapped[decimal.Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    description: Mapped[str] = mapped_column(nullable=False, default='')
+    stock: Mapped[int] = mapped_column(CheckConstraint(STOCK_GREATER_EQUAL_ZERO), nullable=False)
+    spice_level: Mapped[SpiceLevel] = mapped_column(nullable=False)
+
+    def __repr__(self):
+        return "Sauce(id='%s', name='%s', price='%s', description='%s', stock='%s', spice_level='%s')" \
+            % (self.id, self.name, self.price, self.description, self.stock, self.spice_level)
+
+
 class PizzaType(Base):
     __tablename__ = 'pizza_type'
 
@@ -36,6 +57,8 @@ class PizzaType(Base):
 
     dough_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('dough.id'), nullable=False)
     dough: Mapped['Dough'] = relationship()
+    sauce_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('sauce.id'), nullable=False)
+    sauce: Mapped['Sauce'] = relationship()
     toppings: Mapped[List['PizzaTypeToppingQuantity']] = relationship(cascade=ALL_DELETE_ORPHAN,
                                                                       back_populates='pizza_type')
     type: Mapped[str] = mapped_column(nullable=True)

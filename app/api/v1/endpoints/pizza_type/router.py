@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 import app.api.v1.endpoints.dough.crud as dough_crud
 import app.api.v1.endpoints.pizza_type.crud as pizza_type_crud
+import app.api.v1.endpoints.sauce.crud as sauce_crud
 import app.api.v1.endpoints.topping.crud as topping_crud
 from app.api.v1.endpoints.dough.schemas import DoughSchema
 from app.api.v1.endpoints.pizza_type.schemas import \
@@ -67,6 +68,18 @@ def create_pizza_type(
         )
         raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
 
+    if pizza_type.sauce_id is None:
+        default_sauce = sauce_crud.get_or_create_default_sauce(db)
+        pizza_type.sauce_id = default_sauce.id
+    else:
+        sauce = sauce_crud.get_sauce_by_id(pizza_type.sauce_id, db)
+        if not sauce:
+            logger.warning(
+                f'Pizza type creation failed: '
+                f'sauce id={pizza_type.sauce_id} not found'
+            )
+            raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
+
     new_pizza_type = pizza_type_crud.create_pizza_type(
         pizza_type,
         db,
@@ -100,6 +113,18 @@ def update_pizza_type(
     updated_pizza_type = None
 
     if pizza_type_found:
+        if changed_pizza_type.sauce_id is None:
+            default_sauce = sauce_crud.get_or_create_default_sauce(db)
+            changed_pizza_type.sauce_id = default_sauce.id
+        else:
+            sauce = sauce_crud.get_sauce_by_id(changed_pizza_type.sauce_id, db)
+            if not sauce:
+                logger.warning(
+                    f'Update failed: '
+                    f'sauce id={changed_pizza_type.sauce_id} not found'
+                )
+                raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
+
         if pizza_type_found.name == changed_pizza_type.name:
             pizza_type_crud.update_pizza_type(
                 pizza_type_found,
